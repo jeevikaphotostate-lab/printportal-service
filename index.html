@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekha Print Portal - Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            display: flex;
+            background-color: #f1f5f9;
+            height: 100vh;
+            color: #1e293b;
+        }
+        
+        /* Sidebar Layout */
+        .sidebar {
+            width: 260px;
+            background-color: #1e293b;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+        }
+        .sidebar-brand {
+            padding: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #38bdf8;
+            border-bottom: 1px solid #334155;
+            text-align: center;
+        }
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            margin-top: 15px;
+        }
+        .sidebar-menu a {
+            padding: 12px 20px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            border-left: 4px solid transparent;
+        }
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: #334155;
+            color: white;
+            border-left-color: #38bdf8;
+        }
+
+        /* Main Workspace Panel */
+        .main-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .header {
+            background-color: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .user-info {
+            font-weight: 600;
+            color: #0f172a;
+        }
+        .wallet-display {
+            background-color: #f0fdf4;
+            color: #166534;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: bold;
+            border: 1px solid #bbf7d0;
+            font-size: 0.95rem;
+        }
+
+        /* Inside Content Area Layout */
+        .content {
+            padding: 30px;
+        }
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+
+        /* Panel Box Section */
+        .section-box {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #0f172a;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 8px;
+        }
+
+        /* Services Custom Grid System */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+        }
+        .service-card {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            text-decoration: none;
+            color: inherit;
+        }
+        .service-card:hover {
+            transform: translateY(-2px);
+            border-color: #38bdf8;
+            background-color: #f0f9ff;
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.1);
+        }
+        .service-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+        .service-name {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        /* Wallet Payment Area Elements */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #475569;
+        }
+        .form-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .form-input:focus {
+            border-color: #38bdf8;
+        }
+        .pay-btn {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 11px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .pay-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* QR Generator Section */
+        .qr-wrapper {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px dashed #e2e8f0;
+        }
+        .qr-wrapper img {
+            border: 1px solid #e2e8f0;
+            padding: 8px;
+            border-radius: 8px;
+            background-color: white;
+            max-width: 160px;
+        }
+        .status-message {
+            font-size: 0.8rem;
+            color: #475569;
+            margin-top: 8px;
+        }
+        .countdown {
+            color: #ef4444;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Left Side Navigation Links -->
+    <div class="sidebar">
+        <div class="sidebar-brand">Rekha Print Portal</div>
+        <div class="sidebar-menu">
+            <a href="#" class="active">Dashboard</a>
+            <a href="#">All Reports</a>
+            <a href="#">Wallet Management</a>
+            <a href="#">Account Profile</a>
+            <a href="#">Logout</a>
+        </div>
+    </div>
+
+    <!-- Main Content Work Desk -->
+    <div class="main-panel">
+        <div class="header">
+            <div class="user-info">Welcome, JEEVIKA PHOTOSTATE</div>
+            <div class="wallet-display" id="balanceDisplay">Wallet Balance: ₹165.00</div>
+        </div>
+
+        <div class="content">
+            <div class="dashboard-layout">
+                
+                <!-- Left Main Layout Grid (Services Container) -->
+                <div>
+                    <!-- Primary Identity & Verification Services Section -->
+                    <div class="section-box">
+                        <div class="section-title">Identity & Government Services</div>
+                        <div class="services-grid">
+                            <a href="#" class="service-card" onclick="alert('Service Activated: Loading Portal Data')">
+                                <span class="service-icon">🪪</span>
+                                <div class="service-name">Aadhaar Download</div>
+                            </a>
+                            <a href="#" class="service-card" onclick="alert('Service Activated: Loading Portal Data')">
+                                <span class="service-icon">💳</span>
+                                <div class="service-name">PAN Card Download</div>
+                            </a>
+                            <a href="#" class="service-card" onclick="alert('Service Activated: Loading Portal Data')">
+                                <span class="service-icon">🚗</span>
+                                <div class="service-name">DL Download</div>
+                            </a>
+                            <a href="#" class="service-card" onclick="alert('Service Activated: Loading Portal Data')">
+                                <span class="service-icon">📋</span>
+                                <div class="service-name">DL Print Service</div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Transport & Vehicle Operations Section -->
+                    <div class="section-box">
+                        <div class="section-title">Transport Services</div>
+                        <div class="services-grid">
+                            <a href="#" class="service-card" onclick="alert('Service Activated: Loading Portal Data')">
+                                <span class="service-icon">🏍️</span>
+                                <div class="service-name">RC Print Service</div>
+                            </a>
+                            <a href="#" class="service-card" onclick="alert('Service Activated: Loading Portal Data')">
+                                <span class="service-icon">🔍</span>
+                                <div class="service-name">Vehicle Details Find</div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Supplemental Extended Services Section -->
+                    <div class="section-box">
+                        <div class="section-title">Additional Business Utilities</div>
+                        <div class="services-grid">
+                            <a href="#" class="service-card" onclick="alert('Service Activated: Loading Portal Data')">
+                                <span class="service-icon">🌾</span>
+                                <div class="service-name">Farmer Services</div>
+                            </a>
+                            <a href="#" class="service-card" onclick="alert('Service Activated: Loading Portal Data')">
+                                <span class="service-icon">🏠</span>
+                                <div class="service-name">Ration Card Print</div>
+                            </a>
+                            <a href="#" class="service-card" onclick="alert('Service Activated: Loading Portal Data')">
+                                <span class="service-icon">⚡</span>
+                                <div class="service-name">Electricity Bill</div>
+                            </a>
+                            <a href="#" class="service-card" onclick="alert('Service Activated: Loading Portal Data')">
+                                <span class="service-icon">👨‍👩‍👦</span>
+                                <div class="service-name">Family ID Print</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side Layout Panel (UPI Gateway Area) -->
+                <div>
+                    <div class="section-box">
+                        <div class="section-title">UPI Wallet Instant Topup</div>
+                        <div class="form-group">
+                            <label for="topupAmount">Recharge Amount (₹)</label>
+                            <input type="number" id="topupAmount" class="form-input" placeholder="Enter Amount (Min ₹10)" min="10">
+                        </div>
+                        <button class="pay-btn" onclick="processWalletQR()">Generate Secure QR Code</button>
+
+                        <!-- Active QR Node Area -->
+                        <div class="qr-wrapper" id="qrBlock">
+                            <p style="font-size: 0.85rem; font-weight:600; margin-bottom: 10px; color:#1e293b;">Scan QR Code to Pay</p>
+                            <img id="qrElement" src="" alt="UPI Secure QR">
+                            <div class="status-message" id="timerMsg">
+                                Processing transaction window... Redirecting in <span class="countdown" id="secondsLeft">8</span> seconds.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- UI Execution Script Business Logic -->
+    <script>
+        const gatewaySettings = {
+            vpa: "7027080269@ptyes",
+            name: "Rekha Print Portal",
+            redirectTarget: "https://rekhaprint.info/members/addmoney"
+        };
+
+        function processWalletQR() {
+            const amount = document.getElementById('topupAmount').value;
+            const qrBlock = document.getElementById('qrBlock');
+            const qrElement = document.getElementById('qrElement');
+            const secondsLeftSpan = document.getElementById('secondsLeft');
+
+            if (!amount || amount < 10) {
+                alert("Please input a valid top-up amount equal to or greater than ₹10.");
+                return;
+            }
+
+            // Standard payload construction protocol for uniform deep-linking layouts
+            const upiPayload = `upi://pay?pa=${encodeURIComponent(gatewaySettings.vpa)}&pn=${encodeURIComponent(gatewaySettings.name)}&am=${encodeURIComponent(amount)}&cu=INR`;
+            
+            // Generate visual elements securely using standard open-source API structure
+            const generatedUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiPayload)}`;
+            
+            qrElement.src = generatedUrl;
+            qrBlock.style.display = "block";
+
+            // Initiate automatic timing loop before page execution jumps to external check link
+            let timeLeft = 8;
+            secondsLeftSpan.innerText = timeLeft;
+
+            const trackingLoop = setInterval(() => {
+                timeLeft--;
+                secondsLeftSpan.innerText = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(trackingLoop);
+                    // Pass parameters cleanly to your verification page structure
+                    window.location.href = `${gatewaySettings.redirectTarget}?amount=${amount}&status=verify`;
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
